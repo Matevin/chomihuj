@@ -1,0 +1,83 @@
+# extract_anim_v2.py
+import sys
+import zlib
+from pathlib import Path
+
+def extract_anim_file(anim_path: str):
+    path = Path(anim_path)
+    if not path.exists():
+        print(f"Файл не найден: {path}")
+        return
+
+    print(f"Обрабатываю: {path.name} ({path.stat().st_size:,} байт)\n")
+    data = path.read_bytes()
+
+    # === 1. Попытка найти XML ===
+    xml_end = -1
+    for tag in [b'</opml>', b'</package>', b'</OPML>']:
+        pos = data.find(tag)
+        if pos != -1:
+            xml_end = pos + len(tag)
+            print(f"Найден конец XML: {tag.decode(errors='ignore')}")
+            break
+
+    xml_bytes = None
+    if xml_end != -1:
+        xml_bytes = data[:xml_end]
+        try:
+            import xml.etree.ElementTree as ET
+            xml_str = xml_bytes.decode('utf-8', errors='ignore')
+            start = xml_str.find('<?xml')
+            if start != -1:
+                xml_str = xml_str[start:]
+            
+            root = ET.fromstring(xml_str)
+            anim_name = root.find('.//animation')
+            anim_name = anim_name.get('name') if anim_name is not None else "Unknown"
+            print(f"Анимация: {anim_name}")
+
+            files = [f.text.strip() for f in root.findall('.//file') if f.text]
+            print(f"Кадров по XML: {len(files)} → {files[:10]}")
+        except Exception as e:
+            print(f"XML распарсить не удалось: {e}")
+
+    # === 2. Извлечение всех JPEG ===
+    output_dir = Path(path.stem)
+    output_dir.mkdir(exist_ok=True)
+
+    pos = 0
+    count = 0
+
+    while True:
+        start = data.find(b'\xFF\xD8\xFF', pos)
+        if start == -1:
+            break
+
+        end = data.find(b'\xFF\xD9', start + 2)
+        if end == -1:
+            break
+        end += 2
+
+        jpeg_data = data[start:end]
+        if len(jpeg_data) < 100:  # слишком маленький — пропускаем
+            pos = start + 2
+            continue
+
+        filename = f"hamster_{count:04d}.jpg"
+        (output_dir / filename).write_bytes(jpeg_data)
+        
+        if count < 8 or count % 10 == 0:
+            print(f"✓ {filename}  ({len(jpeg_data):,} байт)")
+        
+        count += 1
+        pos = end + 1
+
+    print(f"\nГотово! Извлечено {count} JPEG кадров → папка ./{output_dir}/")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        print("Использование: python extract_anim_v2.py <файл.anim>")
+        sys.exit(1)
+    
+    extract_anim_file(sys.argv[1])
