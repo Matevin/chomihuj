@@ -3,7 +3,8 @@
 /APP/CSharp/bin
 /APP/CSharp/obj
 /APP/assets/hamster_*.png
-
+/extracted_animations/pacidle7
+/extracted_animations/pacidle9
 # Python bytecode.
 __pycache__/
 *.pyc
