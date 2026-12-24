@@ -3,7 +3,10 @@ import time
 from pathlib import Path
 import pygame
 
-def get_all_animations(base_dir: Path = Path(".")):
+ASSETS = Path(__file__).resolve().parent.parent / "assets"
+
+
+def get_all_animations(base_dir: Path = ASSETS):
     cfg_path = base_dir / "anims.cfg"
     if not cfg_path.exists():
         return {}
@@ -26,7 +29,7 @@ def get_all_animations(base_dir: Path = Path(".")):
                 animations[current_anim] += 1
     return animations
 
-def load_animation(anim_name: str, base_dir: Path = Path(".")):
+def load_animation(anim_name: str, base_dir: Path = ASSETS):
     cfg_path = base_dir / "anims.cfg"
     if not cfg_path.exists():
         print("Ошибка: Файл anims.cfg не найден!")
@@ -65,7 +68,7 @@ def load_animation(anim_name: str, base_dir: Path = Path(".")):
     return frames
 
 def main():
-    base_path = Path(".")
+    base_path = ASSETS
     
     # Check if user provided an animation name
     if len(sys.argv) < 2:

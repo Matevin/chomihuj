@@ -1,0 +1,9 @@
+# Autonomous release build (upload the executable through GitHub Releases).
+/APP/standalone/
+/APP/CSharp/bin
+/APP/CSharp/obj
+/APP/assets/hamster_*.png
+
+# Python bytecode.
+__pycache__/
+*.pyc
