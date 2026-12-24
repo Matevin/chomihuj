@@ -5,6 +5,7 @@
 /APP/assets/hamster_*.png
 /extracted_animations/pacidle7
 /extracted_animations/pacidle9
+/anims from official app  (mask images) needs to be converted/*.anim
 # Python bytecode.
 __pycache__/
 *.pyc
